@@ -254,7 +254,7 @@ html[lang=uz] body{word-spacing:.08em}
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 <div id="viewer"><img id="vimg" alt=""><button class="x" onclick="closeViewer()">✕</button><div class="vh">Двумя пальцами приблизить · двойное касание — увеличить</div></div>
 
-<script>__DATAJS__</script>
+<script>var DG={};__DATAJS__</script>
 <script>
 
 /* язык: uz (по умолчанию) / ru */
@@ -477,15 +477,15 @@ function openOrder(keep){ordOpen=true;const ids=Object.keys(cart);
   $('#ov').classList.add('on');document.body.style.overflow='hidden'}
 function copyOrder(){const t=orderText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('#cpb').textContent='✅ Скопировано'}).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();$('#cpb').textContent='✅ Скопировано'})}
 if(D.ts&&(Date.now()/1000-D.ts)>30*3600)$('#stale').style.display='block';
-$('#lng').textContent=LANG=='uz'?'RU':'O‘Z';upd();route();trNode(document.body);
+$('#lng').textContent=LANG=='uz'?'RU':'O‘Z';upd();route();trNode(document.body);DG.shown=performance.now();
 /* живые остатки из Linko: сервер кладёт их каждые 3 мин, страница берёт при каждом открытии (не мешает показу) */
 const ALL=P.slice();let lastStock=0,stBusy=false;
-async function fetchStock(){
+async function fetchStock(){   // оба адреса сразу, берём первый ответ: плохая связь до одного не задерживает другой
   const U=['https://raw.githubusercontent.com/qwertyspacon/vicon/stock/stock.json?t='+Math.floor(Date.now()/60000),'https://api.github.com/repos/qwertyspacon/vicon/contents/stock.json?ref=stock'];
-  for(const u of U){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
-    const r=await fetch(u,{signal:c.signal,cache:'no-store',headers:u.includes('api.github')?{Accept:'application/vnd.github.raw'}:{}});clearTimeout(tm);
-    if(!r.ok)continue;const j=await r.json();if(j&&j.s&&j.t&&Object.keys(j.s).length>=300)return j}catch(e){}}
-  return null}
+  const one=u=>new Promise((ok,no)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);
+    fetch(u,{signal:c.signal,cache:'no-store',headers:u.includes('api.github')?{Accept:'application/vnd.github.raw'}:{}})
+    .then(r=>r.ok?r.json():Promise.reject()).then(j=>{clearTimeout(tm);(j&&j.s&&j.t&&Object.keys(j.s).length>=300)?ok(j):no()}).catch(e=>{clearTimeout(tm);no(e)})});
+  return new Promise(res=>{let left=U.length;U.forEach(u=>one(u).then(j=>{DG.st=DG.st||performance.now();res(j)},()=>{if(--left==0)res(null)}))})}
 async function liveStock(){if(stBusy||document.visibilityState=='hidden')return;stBusy=true;try{
   const j=await fetchStock();if(!j||j.t<=lastStock)return;lastStock=j.t;
   let ch=0;ALL.forEach(p=>{const v=j.s[p.id],n=v==null?0:v;if(n!==p.stock){p.stock=n;ch++}});
@@ -498,6 +498,10 @@ async function liveStock(){if(stBusy||document.visibilityState=='hidden')return;
   else if(ch||gone.length)document.querySelectorAll('[data-q]').forEach(el=>{if(!el.contains(document.activeElement))el.innerHTML=qtyHtml(+el.dataset.q)});
 }finally{stBusy=false}}
 liveStock();setInterval(liveStock,180000);
+if(/[?&]test/.test(location.search))addEventListener('load',()=>setTimeout(()=>{const n=performance.getEntriesByType('navigation')[0]||{},f=x=>(x/1000).toFixed(1)+' с';
+  const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#111;color:#0f0;font:13px/1.5 monospace;padding:10px;border-radius:10px;white-space:pre';
+  d.textContent='ПРОВЕРКА СКОРОСТИ\nпоиск адреса: '+f(n.domainLookupEnd-n.domainLookupStart)+'\nсоединение: '+f(n.connectEnd-n.connectStart)+'\nстраница пришла: '+f(n.responseEnd)+'\nкаталог на экране: '+f(DG.shown)+'\nостатки пришли: '+(DG.st?f(DG.st):'ещё нет');
+  d.onclick=()=>d.remove();document.body.appendChild(d)},9000));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')liveStock()});
 if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 </script>
