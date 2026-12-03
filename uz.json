@@ -282,5 +282,14 @@
 " поз. — их не добавил": " ta — ular qo'shilmadi",
 "поз.": "ta",
 "Можно без фото — заявка отправится и так": "Suratsiz ham bo'ladi — buyurtma baribir yuboriladi",
-"📷 Фото магазина (по желанию)": "📷 Do'kon surati (ixtiyoriy)"
+"📷 Фото магазина (по желанию)": "📷 Do'kon surati (ixtiyoriy)",
+"Все разделы": "Barcha bo'limlar",
+"На главную": "Bosh sahifaga",
+"Предыдущий раздел": "Oldingi bo'lim",
+"Следующий раздел": "Keyingi bo'lim",
+"товаров": "ta mahsulot",
+"Закончилось на складе, убрал из заявки: арт.": "Omborda tugadi, buyurtmadan olib tashlandi: art.",
+"Остатки каждые 3 минуты": "Qoldiqlar har 3 daqiqada",
+"Сверяются со складом": "Ombor bilan solishtiriladi",
+"Товар или артикул": "Nom yoki artikul"
 }
