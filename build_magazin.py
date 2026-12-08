@@ -51,6 +51,7 @@ G = [
 ]
 
 INFO = {}
+PHOTO_RX = re.compile(r"rasm|surat|ko'rin|ko\u2018rin|ko\u2019rin|yonida|fonda|ustunda|orqasida|ko'rsatil", re.I)
 _IF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'info', 'info.json')
 if os.path.exists(_IF):
     INFO = json.load(open(_IF))
@@ -63,15 +64,31 @@ if os.path.exists('new.json'):
 
 
 def short(i, lang, fallback):
-    """Краткое понятное описание для карточки: первое предложение из «Подробнее», иначе вид товара."""
+    """Краткое понятное описание для карточки: первое предложение из «Подробнее», иначе вид товара.
+    Для узбекского сначала выкидываем фразы про сам снимок («rasmda», «yonida ko'rinadi»)."""
     v = (INFO.get(str(i)) or {}).get(lang) or {}
     t = (v.get('t') or '').strip()
     if t:
         t = re.sub(r'\s+', ' ', t)
+        if lang == 'uz':
+            parts = re.split(r'(?<=[.!?])\s+', t)
+            keep = [x for x in parts if not PHOTO_RX.search(x)]
+            if keep:
+                t = ' '.join(keep)
         m = re.split(r'(?<=[.!?])\s', t)
         s = m[0] if m else t
         if len(s) < 25 and len(m) > 1:
             s = (s + ' ' + m[1]).strip()
+        if len(s) < 30:   # слишком коротко — добавляем факты (объём, количество в упаковке)
+            fs = []
+            for f in (v.get('f') or []):
+                if re.match(r'(Nomi|Artikul)\s*:', f) or f in fs:
+                    continue
+                if f.split(':')[0].strip().lower() in s.lower():
+                    continue
+                fs.append(f)
+            if fs:
+                s = (s + ' · ' + ' · '.join(fs[:2])).strip(' ·')
         if len(s) > 72:
             s = s[:70].rsplit(' ', 1)[0] + '…'
         return s
