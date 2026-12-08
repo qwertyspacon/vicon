@@ -57,6 +57,7 @@ main{padding:12px 12px 90px}
 .empty{color:#64748b;padding:30px 4px;text-align:center}
 h2.top{color:#0e2a47}
 h2.top b{background:#f3c252;color:#4a3400}
+.sec.rest{border-top:2px solid #dfe6ef;padding-top:10px;margin-top:26px}
 #viewer{position:fixed;inset:0;z-index:40;background:#0b1725;color:#fff;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}
 .vtop{display:flex;align-items:center;gap:8px;padding:9px 12px}
@@ -166,9 +167,11 @@ function render(q){
   for(i=0;i<hits.length;i++)h+=card(hits[i],hits[i].pos);
   h+='</div></section>';
   var cats=q?D.cats.filter(function(c){return list.some(function(p){return p.cat===c.id})}):D.cats;
+  var rest=1;
   for(var k=0;k<cats.length;k++){
     var c=cats[k],items=list.filter(function(p){return p.cat===c.id});
     if(!items.length)continue;
+    if(rest&&c.top===false&&!q){rest=0;h+='<section class="sec rest"><h2>📦 <span>'+esc(tr('Остальные товары'))+'</span></h2><p class="sub">'+esc(tr('Детское, игрушки и телефоны — тоже есть на складе'))+'</p></section>';}
     h+='<section class="sec"><h2>'+c.icon+' <span>'+esc(tr(c.title))+'</span><b>'+items.length+'</b></h2><p class="sub">'+esc(tr(c.sub))+'</p><div class="'+grid()+'">';
     for(i=0;i<items.length;i++)h+=card(items[i],items[i].pos);
     h+='</div></section>';
