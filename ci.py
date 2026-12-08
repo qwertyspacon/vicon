@@ -69,6 +69,7 @@ for src,name,lbl in (('catalog2.html','apteka','товары для аптек')
     run('render2.py',src,f'pdf/{name}-katalog-vicon-{day}.pdf',lbl)
 shutil.rmtree(OUT,ignore_errors=True)
 step('сборка сайтов'); r=subprocess.run([PY,'build_sites.py'],check=True,capture_output=True,text=True,env=dict(os.environ,SITES_OUT=OUT)); print(r.stdout)
+step('сборка каталога для магазинов'); r=subprocess.run([PY,'build_magazin.py'],check=True,capture_output=True,text=True,env=dict(os.environ,SITES_OUT=OUT)); print(r.stdout)
 for new,old in (('apteki','apteka'),('igrushki','detskoe'),('tovary','vse')):   # короткие адреса для агентов
     shutil.copytree(f'{OUT}/{old}',f'{OUT}/{new}')
 for k in ('apteki','igrushki','tovary'):
