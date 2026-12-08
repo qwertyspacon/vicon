@@ -3,7 +3,7 @@
 Фото каталога — свои, внутри папки (ph/): так служба памяти страницы видит их и работает офлайн.
 Запуск: python3 build_magazin.py     (папка: SITES_OUT или ~/workspace/sites/linko)
 """
-import json, os, re, shutil, time, contextlib, io
+import json, os, re, shutil, time, contextlib, io, datetime
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 with contextlib.redirect_stdout(io.StringIO()):
@@ -148,13 +148,21 @@ for title, sub, icon, types in G:
 # топ-20: что магазины берут чаще всего (по заказам Шарофа), без телефонных аксессуаров,
 # игрушек и детского — это «остальные товары» (Шароф, 08.12)
 SKIP_TOP = {'Aksesuar', "O'yinchoqlar", 'Chaqaloqlar'}
+# Сезонное: средства от мух и комаров (тип Dorilar) в топ-20 не показываем с октября по март
+# (замечание брата 08.12: в декабре спирали и липучки в «ходовом» смотрятся странно).
+if datetime.date.today().month in (10, 11, 12, 1, 2, 3):
+    SKIP_TOP = SKIP_TOP | {'Dorilar'}
 top_pool = sorted([p for p in prods if ty(p['id']) not in SKIP_TOP and p['img']],
                   key=lambda p: (-p['hits'], -p['stock'], p['price']))
 top = [p['id'] for p in top_pool[:20]]
+# дата словами на узбекском (в узбекском виде страницы русское «декабря» не должно мелькать)
+_MON_UZ = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+_now5 = B._now
+DATE_UZ = '%d %s %d' % (_now5.day, _MON_UZ[_now5.month - 1], _now5.year)
 pos = {p['id']: k for k, p in enumerate(prods)}
 for k, p in enumerate(prods):
     p['pos'] = k
-D = dict(date=B.DATE_RU, ts=int(time.time()), cats=cats, prods=prods,
+D = dict(date=B.DATE_RU, date_uz=DATE_UZ, ts=int(time.time()), cats=cats, prods=prods,
          top=[pos[i] for i in top],
          photos=['ph/%d.jpg' % p['id'] for p in prods if p['img']])
 
