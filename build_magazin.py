@@ -51,6 +51,22 @@ G = [
 ]
 
 INFO = {}
+# запасное узбекское слово, когда описания нет (Linko turlari)
+UZ_KIND = {
+    'Batarekalar': 'Batareya', 'Lampochkalar': 'Lampochka', 'Shampun  Xitoy': 'Shampun',
+    'Hayat Shampun': 'Shampun', "Tish Sho'tkalar": "Tish cho'tkasi", 'Zubnaya Pastalar': 'Tish pastasi',
+    'Zuba Chistkalar': 'Tish kovlagich', "Sprey va Sho'tka idishlar": "Idish cho'tkasi",
+    'Sovun Qutilar': 'Sovun qutisi', 'Gupkalar': 'Idish shimgichi', "Sim sho'tkalar": 'Metall shimgich',
+    'Tozalash Maxsulotlari': 'Hojatxona bloki', 'Uxa Chistkalar': 'Paxta tayoqchasi',
+    'Vatnie Diski': 'Paxta diski', 'Salfetkalar': 'Salfetka', 'Gigiena Banni Machalkalar': 'Mochalka',
+    'Dezodarantlar': 'Dezodorant', 'Skoch': 'Skotch', 'Dorilar': 'Hasharotga qarshi vosita',
+    'Perchatkalar': "Qo'lqop", 'Kusachkalar': 'Tirnoq qisqichi', 'Britvalar': 'Ustara',
+    'Ilmoqlar': 'Ilgak', 'Shotkalar': "Cho'tka", 'Dilfin Latalar': 'Mikrofibra lata',
+    'Oyoq Kiyim': 'Poyabzal kremi', "Xo'jalik Mollari": "Xo'jalik buyumi",
+    'Chaqaloqlar': 'Chaqaloq buyumi', 'Aksesuar': 'Telefon aksessuari', "O'yinchoqlar": "O'yinchoq",
+    'Aralash tovar': 'Turli tovar', 'KPI dan tashqarisi': 'Turli tovar', 'Penza toshlar': 'Turli tovar',
+    'Zakolka': 'Turli tovar', 'Kaltak': 'Turli tovar',
+}
 PHOTO_RX = re.compile(r"rasm|surat|ko'rin|ko\u2018rin|ko\u2019rin|yonida|fonda|ustunda|orqasida|ko'rsatil", re.I)
 _IF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'info', 'info.json')
 if os.path.exists(_IF):
@@ -127,7 +143,7 @@ for title, sub, icon, types in G:
             stock=int(float(x['available'])), unit=unit,
             box=(int(bx) if bx and unit == 'шт' and 1 < int(bx) <= 5000 else 0),
             note=note, hits=len(pop[i]), new=int(i in NEW),
-            desc_ru=short(i, 'ru', kd or sub), desc_uz=short(i, 'uz', kd or sub), catTitle=title))
+            desc_ru=short(i, 'ru', kd or sub), desc_uz=short(i, 'uz', UZ_KIND.get(ty(i)) or kd or sub), catTitle=title))
 
 # топ-20: что магазины берут чаще всего (по заказам Шарофа), без телефонных аксессуаров,
 # игрушек и детского — это «остальные товары» (Шароф, 08.12)
