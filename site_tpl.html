@@ -139,7 +139,7 @@ a{color:inherit}
 /* окно */
 .ov{position:fixed;inset:0;background:#0b0f19cc;z-index:50;display:none}
 .ov.on{display:block}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92vh;background:#fff;border-radius:26px 26px 0 0;overflow:auto;padding:18px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92vh;background:#fff;border-radius:26px 26px 0 0;overflow:auto;padding:18px 18px 0}
 .sheet h3{margin:2px 0 4px;font-size:21px;font-family:var(--hf);line-height:1.2}
 .x{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;background:#f1f1ef;font-size:18px;z-index:3}
 .pimg{background:radial-gradient(circle at 50% 40%,#fff,#f1f0ec);border-radius:20px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;cursor:zoom-in;margin:8px 0 12px;position:relative;padding:8px}
@@ -232,6 +232,14 @@ html[lang=uz] body{word-spacing:.08em}
 .qc small{display:block;color:var(--mut);font-size:12px;margin-top:3px;font-weight:600}
 .qc .on{background:color-mix(in srgb,var(--c) 12%,#fff)}
 .sheet .qc{margin:12px 0 4px}
+/* карточка товара (16.12): фото не выше 40% экрана, цена сразу под фото, «+ В заявку» прибита к низу окна — видна без прокрутки и при чтении описания */
+.sheet .pimg{max-height:40vh;margin:6px 0 8px}
+.sheet .big{margin:4px 0}
+.buy{position:sticky;bottom:0;z-index:2;background:#fff;margin:10px -18px 0;padding:10px 18px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -10px 18px -12px #0004}
+.buy [data-q]{margin:0}
+.sheet .buy .add{padding:13px!important;font-size:16px!important;width:100%;border-radius:14px}
+.buy .send{margin-top:8px;padding:12px;font-size:15px}
+.sheet .nav{margin-top:14px}
 .nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0 96px}
 .nav2 button{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 10px;font-weight:800;font-size:14px;color:var(--d);text-align:center;line-height:1.25}
 .nav2 button small{display:block;font-weight:600;color:var(--mut);font-size:12px;margin-top:4px}
@@ -380,9 +388,8 @@ function showP(){const p=curList[curIdx];
   <div class="row"><span>Артикул</span><b>${esc(p.art)}</b></div><div class="row"><span>В наличии</span><b>${fmt(p.stock)} ${p.unit}</b></div>
   ${p.note?`<div class="row"><span>Упаковка</span><b>${esc(p.note)}</b></div>`:''}${p.hits>=8?`<div class="row"><span>Популярность</span><b style="color:var(--or)">★ Хит продаж</b></div>`:''}
   ${p.inf?'<div class="inf" id="inf">⏳</div>':''}
-  <div data-q="${p.id}" style="margin-top:10px">${qtyHtml(p.id)}</div>
-  <div id="gocart">${goCart()}</div>
-  ${curList.length>1?`<div class="nav"><button onclick="step(-1)">← Назад</button><button onclick="step(1)">Дальше →</button></div>`:''}`;
+  ${curList.length>1?`<div class="nav"><button onclick="step(-1)">← Назад</button><button onclick="step(1)">Дальше →</button></div>`:''}
+  <div class="buy"><div data-q="${p.id}">${qtyHtml(p.id)}</div><div id="gocart">${goCart()}</div></div>`;
   $('#ov').classList.add('on');document.body.style.overflow='hidden';$('#sheet').scrollTop=0;if(p.inf)loadInf(p.id)}
 /* подробности: ../info/<id>.json грузится только при открытии товара */
 const INF={};
