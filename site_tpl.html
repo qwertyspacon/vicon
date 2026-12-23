@@ -303,11 +303,17 @@ function qtyHtml(id){const p=byId[id],q=cart[id];
 const IMG='../';
 const low=p=>p.stock>0&&p.stock<=5;   // «Скоро закончится»
 const img=(p,k)=>p.img?`<img loading="lazy" onerror="if(!this.dataset.r){this.dataset.r=1;setTimeout(()=>{this.src=this.src+'?r=1'},1500)}" src="${IMG}${k}/${p.id}.jpg" alt="${esc(p.name)}">`:'<span style="color:#8aa;font-size:13px">фото нет</span>';
+const cardMeta=p=>`Артикул: <b>${esc(p.art)}</b><br>В наличии: <b>${fmt(p.stock)} ${p.unit}</b>${low(p)?'<br><span class="low">⏳ Скоро закончится</span>':''}${p.note?'<br>'+esc(p.note):''}`;
+const railMeta=p=>`Арт. <b>${esc(p.art)}</b> · в наличии <b>${fmt(p.stock)}</b>`;
+// меняем только изменившиеся карточки: перерисовка всей страницы каждые 3 мин подвешивала слабые телефоны
+function patchStock(ids){ids.forEach(id=>{document.querySelectorAll('[data-q="'+id+'"]').forEach(q=>{const p=byId[id],el=q.closest('.card,.sc');
+  if(el){if(p.stock<=0){el.remove();return}el.querySelector('.meta').innerHTML=el.classList.contains('sc')?railMeta(p):cardMeta(p)}
+  if(!q.contains(document.activeElement))q.innerHTML=qtyHtml(id)})});list=list.filter(p=>p.stock>0)}
 function card(p){
   return `<div class="card" onclick="cardTap(event,${p.id})"><div class="bdgs">${p.new?'<div class="badge nw">Новинка</div>':''}${p.hits>=8?'<div class="badge">★ Хит продаж</div>':''}</div>
   <div class="im">${img(p,'th')}${p.img?'<div class="lens">⤢</div>':''}</div>
   <div class="bd">${p.kind?`<div class="kind">${esc(p.kind)}</div>`:''}<div class="nm">${esc(p.name)}</div>${p.inf?`<span class="more">ℹ️ Подробнее</span>`:''}
-  <div class="meta">Артикул: <b>${esc(p.art)}</b><br>В наличии: <b>${fmt(p.stock)} ${p.unit}</b>${low(p)?'<br><span class="low">⏳ Скоро закончится</span>':''}${p.note?'<br>'+esc(p.note):''}</div>
+  <div class="meta">${cardMeta(p)}</div>
   <div class="price">${fmt(p.price)} <small>сум ${p.per}</small></div><div data-q="${p.id}">${qtyHtml(p.id)}</div></div></div>`}
 function cardTap(e,id){if(e.target.closest('button,input,select,a,.qty'))return;openP(id)}   // вся карточка открывает товар, кроме кнопок
 function sortList(a){a=a.slice();
@@ -334,7 +340,7 @@ function home(){
   <div class="qc">${catBtns()}</div>
   <div class="trust rv"><div><span class="ti">🔄</span><span><b>Остатки каждые 3 минуты</b>Сверяются со складом</span></div><div><span class="ti">✈️</span><span><b>Заявка в 1 касание</b>Список уходит в Telegram</span></div><div><span class="ti">📦</span><span><b>Оптом от коробки</b>Кнопка «+ коробка» у товара</span></div><div><span class="ti">🔍</span><span><b>Крупные фото</b>Нажмите и приблизьте</span></div></div>
   ${F.length?`<div class="sh rv"><div><span class="k">Витрина</span><h2>${esc(S.ft)}</h2><p>${esc(S.fs)}</p></div></div>
-  <div class="rail">${F.map((p,n)=>`<div class="sc" onclick="list=[];cardTap(event,${p.id})"><span class="n">${String(n+1).padStart(2,'0')}</span><div class="im"><img loading="lazy" src="${IMG}th/${p.id}.jpg" alt="${esc(p.name)}"></div><div class="bd">${p.kind?`<div class="kind">${esc(p.kind)}</div>`:''}<div class="nm">${esc(p.name)}</div><div class="meta">Арт. <b>${esc(p.art)}</b> · в наличии <b>${fmt(p.stock)}</b></div><div class="price">${fmt(p.price)} <small>сум ${p.per}</small></div><div data-q="${p.id}">${qtyHtml(p.id)}</div></div></div>`).join('')}</div>`:''}
+  <div class="rail">${F.map((p,n)=>`<div class="sc" onclick="list=[];cardTap(event,${p.id})"><span class="n">${String(n+1).padStart(2,'0')}</span><div class="im"><img loading="lazy" src="${IMG}th/${p.id}.jpg" alt="${esc(p.name)}"></div><div class="bd">${p.kind?`<div class="kind">${esc(p.kind)}</div>`:''}<div class="nm">${esc(p.name)}</div><div class="meta">${railMeta(p)}</div><div class="price">${fmt(p.price)} <small>сум ${p.per}</small></div><div data-q="${p.id}">${qtyHtml(p.id)}</div></div></div>`).join('')}</div>`:''}
   <section class="how rv" id="how"><h2>Как заказать</h2><div class="steps"><div><b>1</b><span>Нажмите «+ В заявку» у нужных товаров. Можно сразу коробкой.</span></div><div><b>2</b><span>Внизу появится «Моя заявка» — проверьте список и укажите магазин и телефон.</span></div><div><b>3</b><span>Нажмите «Отправить в Telegram» — заявка придёт агенту одним сообщением.</span></div></div>
   <div class="sm">Остатки и цены берутся из программы учёта склада (на ${esc(D.date)}). Цена указана за единицу. Окончательная цена и наличие подтверждаются при заказе.</div>${S.pdf?'<a class="pdf" href="katalog.pdf">📄 Скачать каталог в PDF</a>':''}</section>
   <div class="sh rv"><div><span class="k">Ещё</span><h2>Другие каталоги</h2></div></div><div class="others">${S.others.map(o=>`<a href="../${o.key}/"><span>${o.icon}</span>${esc(o.h1)}</a>`).join('')}</div>
@@ -495,14 +501,13 @@ async function fetchStock(){   // оба адреса сразу, берём п�
   return new Promise(res=>{let left=U.length;U.forEach(u=>one(u).then(j=>{DG.st=DG.st||performance.now();res(j)},()=>{if(--left==0)res(null)}))})}
 async function liveStock(){if(stBusy||document.visibilityState=='hidden')return;stBusy=true;try{
   const j=await fetchStock();if(!j||j.t<=lastStock)return;lastStock=j.t;
-  let ch=0;ALL.forEach(p=>{const v=j.s[p.id],n=v==null?0:v;if(n!==p.stock){p.stock=n;ch++}});
-  if(ch){P.length=0;ALL.forEach(p=>{if(p.stock>0)P.push(p)})}   // закончилось — убираем, вернулось на склад — показываем снова
+  const ch=[];ALL.forEach(p=>{const v=j.s[p.id],n=v==null?0:v;if(n!==p.stock){p.stock=n;ch.push(p.id)}});
+  if(ch.length){P.length=0;ALL.forEach(p=>{if(p.stock>0)P.push(p)})}   // закончилось — убираем, вернулось на склад — показываем снова
   const gone=[];for(const i in cart){const p=byId[i];if(!p||p.stock<=0){gone.push(p?p.art:i);delete cart[i]}}
   if(gone.length){save();toast('Закончилось на складе, убрал из заявки: арт. '+gone.join(', '))}
   $('#stale').style.display=(Date.now()/1000-j.t<3*3600)?'none':'block';
   const t=new Date(j.t*1000),L=$('#live');L.textContent='Остатки обновлены '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');L.style.display='block';
-  if(ch&&!$('#ov').classList.contains('on')&&!document.activeElement.matches('input')){const y=scrollY;route();jump(y)}
-  else if(ch||gone.length)document.querySelectorAll('[data-q]').forEach(el=>{if(!el.contains(document.activeElement))el.innerHTML=qtyHtml(+el.dataset.q)});
+  patchStock(ch);
 }finally{stBusy=false}}
 liveStock();setInterval(liveStock,180000);
 if(/[?&]test/.test(location.search))addEventListener('load',()=>setTimeout(()=>{const n=performance.getEntriesByType('navigation')[0]||{},f=x=>(x/1000).toFixed(1)+' с';
