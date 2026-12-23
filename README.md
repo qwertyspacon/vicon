@@ -1,6 +1,6 @@
 # Каталоги Vicon Toshkent
 
-Сайты: https://qwertyspacon.github.io/vicon/apteki/ · /igrushki/ · /tovary/
+Сайты: https://qwertyspacon.github.io/vicon/apteki/ · /igrushki/ · /tovary/ · /magazin/ (для магазинов)
 
 ## Откуда данные и как обновляется (с 17.11)
 - GitHub в Linko больше не пускают, поэтому данные забирает **наш сервер**: `push_data.sh` в 07:00, 12:00, 17:00 (Ташкент) читает Linko (только чтение), шифрует (ключ `~/workspace/projects/linko/.datakey` = секрет `LINKO_DATA_KEY`) и кладёт в ветку `linko-data`, потом запускает сборку на GitHub (`.github/workflows/update.yml` → `ci.py`, публикация на Pages).
