@@ -308,7 +308,8 @@ const railMeta=p=>`Арт. <b>${esc(p.art)}</b> · в наличии <b>${fmt(p.
 // меняем только изменившиеся карточки: перерисовка всей страницы каждые 3 мин подвешивала слабые телефоны
 function patchStock(ids){ids.forEach(id=>{document.querySelectorAll('[data-q="'+id+'"]').forEach(q=>{const p=byId[id],el=q.closest('.card,.sc');
   if(el){if(p.stock<=0){el.remove();return}el.querySelector('.meta').innerHTML=el.classList.contains('sc')?railMeta(p):cardMeta(p)}
-  if(!q.contains(document.activeElement))q.innerHTML=qtyHtml(id)})});list=list.filter(p=>p.stock>0)}
+  if(!q.contains(document.activeElement))q.innerHTML=qtyHtml(id)});
+  document.querySelectorAll('[data-st="'+id+'"]').forEach(e=>e.textContent=fmt(byId[id].stock)+' '+byId[id].unit)});list=list.filter(p=>p.stock>0)}
 function card(p){
   return `<div class="card" onclick="cardTap(event,${p.id})"><div class="bdgs">${p.new?'<div class="badge nw">Новинка</div>':''}${p.hits>=8?'<div class="badge">★ Хит продаж</div>':''}</div>
   <div class="im">${img(p,'th')}${p.img?'<div class="lens">⤢</div>':''}</div>
@@ -391,7 +392,7 @@ function showP(){const p=curList[curIdx];
   $('#sheet').innerHTML=`<button class="x" onclick="closeSheet()">✕</button>${p.kind?`<div class="kind">${esc(p.kind)}</div>`:''}<h3 style="padding-right:46px">${esc(p.name)}</h3>
   <div class="pimg" onclick="${p.img?`openViewer(${p.id})`:''}">${img(p,'img')}${p.img?'<div class="hint">🔍 Нажмите, чтобы приблизить</div>':''}</div>
   <div class="big">${fmt(p.price)} <small style="font-size:15px;color:#587074;font-weight:600">сум ${p.per}</small></div>
-  <div class="row"><span>Артикул</span><b>${esc(p.art)}</b></div><div class="row"><span>В наличии</span><b>${fmt(p.stock)} ${p.unit}</b></div>
+  <div class="row"><span>Артикул</span><b>${esc(p.art)}</b></div><div class="row"><span>В наличии</span><b data-st="${p.id}">${fmt(p.stock)} ${p.unit}</b></div>
   ${p.note?`<div class="row"><span>Упаковка</span><b>${esc(p.note)}</b></div>`:''}${p.hits>=8?`<div class="row"><span>Популярность</span><b style="color:var(--or)">★ Хит продаж</b></div>`:''}
   ${p.inf?'<div class="inf" id="inf">⏳</div>':''}
   ${curList.length>1?`<div class="nav"><button onclick="step(-1)">← Назад</button><button onclick="step(1)">Дальше →</button></div>`:''}
@@ -508,6 +509,7 @@ async function liveStock(){if(stBusy||document.visibilityState=='hidden')return;
   $('#stale').style.display=(Date.now()/1000-j.t<3*3600)?'none':'block';
   const t=new Date(j.t*1000),L=$('#live');L.textContent='Остатки обновлены '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');L.style.display='block';
   patchStock(ch);
+  if(gone.length&&ordOpen&&$('#ov').classList.contains('on')&&!document.activeElement.closest('#sheet input,#sheet textarea'))openOrder(true);
 }finally{stBusy=false}}
 liveStock();setInterval(liveStock,180000);
 if(/[?&]test/.test(location.search))addEventListener('load',()=>setTimeout(()=>{const n=performance.getEntriesByType('navigation')[0]||{},f=x=>(x/1000).toFixed(1)+' с';

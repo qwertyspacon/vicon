@@ -49,7 +49,10 @@ print(f"Linko: остатков {len(bal)}, с ценой {len(priced)}; сай�
       f"живые остатки от {time.strftime('%H:%M', time.localtime(live['t']))}")
 
 fails = []
-gone = [p['id'] for p in prods if p['id'] not in bal]
+# страница прячет товар, которого нет в живых остатках (или там 0): видимая ошибка — только если живые остатки его показывают
+absent = [p['id'] for p in prods if p['id'] not in bal]
+gone = [i for i in absent if live['s'].get(str(i), 0) > 0]
+hidden = [i for i in absent if i not in gone]
 zero = [(p['id'], bal[p['id']]['available']) for p in prods if p['id'] in bal and float(bal[p['id']]['available']) <= 0]
 lst = [p for p in prods if str(p['id']) in live['s'] and live['s'][str(p['id'])] <= 0]
 tail = [(p['id'], p['name'], p['stock'], int(float(bal[p['id']]['available']))) for p in prods
@@ -58,6 +61,7 @@ lonly = [i for i, x in bal.items() if float(x['available']) > 0 and i in priced 
 
 for name, n, bad, extra in (
         ('нет в Linko (стоит на сайте)', len(gone), bool(gone), gone[:8]),
+        ('нет в Linko, страница уже скрывает (уйдёт при сборке)', len(hidden), False, hidden[:8]),
         ('в Linko 0 — страница скрывает', len(lst), False, []),
         ('в Linko 0, но сборка старая (страница уберёт сама)', len(zero), False, zero[:5]),
         ('расходится с Linko (хвост сборки ≤ продажи за 3 мин)', len(tail), False, tail[:6]),
