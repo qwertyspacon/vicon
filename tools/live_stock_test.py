@@ -3,7 +3,7 @@
 стало 3, другой закончился. Проверяет на русском и узбекском. Замедление процессора x6 = слабый телефон.
 Использование: python3 tools/live_stock_test.py [адрес] [--html файл]  (--html: проверить index.html из tpl_preview.py до выкладки)   Выход 0 = LIVE: PASS.
 """
-import asyncio, json, sys, time
+import asyncio, json, re, sys, time
 from playwright.async_api import async_playwright
 if {"-h", "--help"} & set(sys.argv[1:]): print(__doc__); sys.exit(0)
 A = sys.argv[1:]; HTML = None
@@ -55,6 +55,12 @@ async def run(b, uz):
     await pg.evaluate("liveStock()"); await pg.wait_for_timeout(400)
     n = await pg.evaluate("y=>[byId[y].art,document.querySelectorAll('#sheet .ordrow').length,Object.keys(cart).length]", b2)
     ok(f"{tag}: закончившийся товар ушёл из открытой заявки", n[1] == 1 and n[2] == 1, n)
+    # остатки двухдневной давности: видно число и жёлтое предупреждение (П-181)
+    old = int(time.time()) - 2*86400; S["t"] = old
+    await pg.evaluate("lastStock=0;liveStock()"); await pg.wait_for_timeout(500)
+    lv = await pg.inner_text("#live"); day = time.localtime(old).tm_mday
+    ok(f"{tag}: у старых остатков видно число", re.search(rf"\b{day}\b[ -]\D", lv) is not None, lv)
+    ok(f"{tag}: у старых остатков есть предупреждение", await pg.evaluate("$('#stale').style.display") == "block")
     ok(f"{tag}: ошибок страницы нет", not errs, errs[:2]); await ctx.close()
 
 async def main():

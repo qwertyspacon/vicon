@@ -1,5 +1,8 @@
 import json,re,collections,html,os,datetime
-_now=datetime.datetime.utcnow()+datetime.timedelta(hours=5)
+# дата на сайте и в PDF = когда данные взяты из Linko (stamp.txt), а не когда собрали сайт (П-181)
+try: STAMP=int(open('stamp.txt').read())
+except Exception: STAMP=int(datetime.datetime.now().timestamp())
+_now=datetime.datetime.fromtimestamp(STAMP,datetime.timezone.utc).replace(tzinfo=None)+datetime.timedelta(hours=5)
 _MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']
 DATE_RU=f'{_now.day} {_MON[_now.month-1]} {_now.year}'
 b={x['id']:x for x in json.load(open('balances.json'))}

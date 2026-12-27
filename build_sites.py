@@ -90,7 +90,7 @@ SITES=[
       d='#0c1122',m='#3d6bff',l='#38d6f5',bg='#f3f4f8',acc='#f3c252',hf="'Unbounded',system-ui,sans-serif",
       eyebrow='Весь склад · опт · Ташкент',feat='Хиты склада',featsub='Лучшее из каждого раздела',pdf=None,secs=VSE),
 ]
-now=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)+datetime.timedelta(hours=5)
+now=B._now   # когда данные взяты из Linko, не время сборки (П-181)
 MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']
 DATE=f'{now.day} {MON[now.month-1]} {now.year}, {now:%H:%M}'
 os.makedirs(OUT+'/img',exist_ok=True); os.makedirs(OUT+'/th',exist_ok=True)
@@ -140,7 +140,7 @@ for S in SITES:
     site=dict(key=S['key'],icon=S['icon'],h1=S['h1'],lead=S['lead'],tg=TG,pdf=bool(pf),feat=feat,ft=S['feat'],fs=S['featsub'],eyebrow=S['eyebrow'],
               others=[dict(key=o['key'],icon=o['icon'],h1=o['h1']) for o in SITES if o is not S])
     d=f'{OUT}/{S["key"]}.new'; shutil.rmtree(d,ignore_errors=True); os.makedirs(d)
-    DJS='window.DATA='+json.dumps(dict(cats=cats,prods=prods,date=DATE,ts=int(time.time()),site=site),ensure_ascii=False)+';'
+    DJS='window.DATA='+json.dumps(dict(cats=cats,prods=prods,date=DATE,ts=int(time.time()),dts=B.STAMP,site=site),ensure_ascii=False)+';'
     open(d+'/data.js','w').write(DJS)
     hfam='playfair' if 'Playfair' in S['hf'] else 'unbounded'
     FONTS=''.join(open(os.path.join(_FD,f+'.css')).read() for f in ('manrope',hfam))

@@ -39,7 +39,7 @@ def from_server(max_age_h):
         age=(time.time()-int(open('srv/stamp.txt').read()))/3600
         step(f'данные с нашего сервера: {age:.1f} ч назад')
         if age>max_age_h: return False
-        for f in ('balances.json','prices.json','my_order_items.json'): shutil.copy(f'srv/{f}',f)
+        for f in ('balances.json','prices.json','my_order_items.json','stamp.txt'): shutil.copy(f'srv/{f}',f)   # stamp.txt — когда данные взяты из Linko
         if os.path.exists('srv/new.json'): shutil.copy('srv/new.json','new.json')   # пометка «Новинка»
         return True
     except Exception as e:
@@ -53,6 +53,7 @@ else:
         bal=get_all('stock/all_balances/?stock=1'); pr=get_all('sales/price_list_item/?price_list=4')
         if len(bal)<300 or len(pr)<500: sys.exit(f'подозрительно мало данных {len(bal)}/{len(pr)} — сайт не трогаю')
         json.dump(bal,open('balances.json','w'),ensure_ascii=False); json.dump(pr,open('prices.json','w'),ensure_ascii=False)
+        open('stamp.txt','w').write(str(int(time.time())))
         try: run('orders.py')                     # популярность («хиты»); не критично
         except Exception as e:
             step(f'orders пропущен: {e}')
@@ -62,7 +63,7 @@ else:
         step(f'Linko не ответил ({e}) — беру последние данные с нашего сервера')
         if not from_server(72): sys.exit('нет ни Linko, ни данных с сервера — сайт не трогаю')
 for s in ('select2.py','dl2.py','toys.py','dl_toys.py','dl_all.py','build2.py','toys.py'): run(s)
-day=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=5)).strftime('%Y-%m-%d')
+day=(datetime.datetime.fromtimestamp(int(open('stamp.txt').read()),datetime.timezone.utc)+datetime.timedelta(hours=5)).strftime('%Y-%m-%d')
 os.makedirs('pdf',exist_ok=True)
 for f in glob.glob('pdf/*.pdf'): os.remove(f)
 for src,name,lbl in (('catalog2.html','apteka','товары для аптек'),('toys.html','igrushki','игрушки')):

@@ -490,7 +490,7 @@ function openOrder(keep){ordOpen=true;const ids=Object.keys(cart);
   <div class="note">Нажмите кнопку — Telegram откроет ваши чаты, выберите агента или группу. Список заявки сразу копируется: если поле в чате пустое, нажмите на него и выберите «Вставить». Итог ориентировочный, окончательная цена и наличие подтверждаются при заказе.</div>`;
   $('#ov').classList.add('on');document.body.style.overflow='hidden'}
 function copyOrder(){const t=orderText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('#cpb').textContent='✅ Скопировано'}).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();$('#cpb').textContent='✅ Скопировано'})}
-if(D.ts&&(Date.now()/1000-D.ts)>30*3600)$('#stale').style.display='block';
+if((Date.now()/1000-(D.dts||D.ts))>30*3600)$('#stale').style.display='block';
 $('#lng').textContent=LANG=='uz'?'RU':'O‘Z';upd();route();trNode(document.body);DG.shown=performance.now();
 /* живые остатки из Linko: сервер кладёт их каждые 3 мин, страница берёт при каждом открытии (не мешает показу) */
 const ALL=P.slice();let lastStock=0,stBusy=false;
@@ -507,7 +507,7 @@ async function liveStock(){if(stBusy||document.visibilityState=='hidden')return;
   const gone=[];for(const i in cart){const p=byId[i];if(!p||p.stock<=0){gone.push(p?p.art:i);delete cart[i]}}
   if(gone.length){save();toast('Закончилось на складе, убрал из заявки: арт. '+gone.join(', '))}
   $('#stale').style.display=(Date.now()/1000-j.t<3*3600)?'none':'block';
-  const t=new Date(j.t*1000),L=$('#live');L.textContent='Остатки обновлены '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');L.style.display='block';
+  const t=new Date(j.t*1000),L=$('#live');L.textContent='Остатки обновлены '+(t.toDateString()==new Date().toDateString()?'':t.getDate()+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][t.getMonth()]+', ')+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');L.style.display='block';
   patchStock(ch);
   if(gone.length&&ordOpen&&$('#ov').classList.contains('on')&&!document.activeElement.closest('#sheet input,#sheet textarea'))openOrder(true);
 }finally{stBusy=false}}
