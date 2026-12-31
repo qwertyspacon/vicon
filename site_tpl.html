@@ -494,7 +494,7 @@ function copyOrder(){const t=orderText();(navigator.clipboard?navigator.clipboar
 if((Date.now()/1000-(D.dts||D.ts))>30*3600)$('#stale').style.display='block';
 $('#lng').textContent=LANG=='uz'?'RU':'O‘Z';upd();route();trNode(document.body);DG.shown=performance.now();
 /* живые остатки из Linko: сервер кладёт их каждые 3 мин, страница берёт при каждом открытии (не мешает показу) */
-const ALL=P.slice();let lastStock=D.dts||0,stBusy=false;
+const ALL=P.slice();let lastStock=D.dts||0,liveT=0,stBusy=false;
 async function fetchStock(){   // оба адреса сразу, берём первый ответ: плохая связь до одного не задерживает другой
   const U=['https://raw.githubusercontent.com/qwertyspacon/vicon/stock/stock.json?t='+Math.floor(Date.now()/60000),'https://api.github.com/repos/qwertyspacon/vicon/contents/stock.json?ref=stock'];
   const one=u=>new Promise((ok,no)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);
@@ -503,10 +503,10 @@ async function fetchStock(){   // оба адреса сразу, берём п�
   return new Promise(res=>{let left=U.length;U.forEach(u=>one(u).then(j=>{DG.st=DG.st||performance.now();res(j)},()=>{if(--left==0)res(null)}))})}
 function ageBar(ts){
   const old=Date.now()/1000-ts>=3*3600;$('#stale').style.display=old?'block':'none';
-  document.body.classList.toggle('oldst',old);   // Linko молчит — не обещаем «каждые 3 минуты» (П-181)
+  document.body.classList.toggle('oldst',Date.now()/1000-liveT>=3*3600);   // Linko молчит — не обещаем «каждые 3 минуты» (П-181)
   const t=new Date(ts*1000),L=$('#live');L.textContent='Остатки обновлены '+(t.toDateString()==new Date().toDateString()?'':t.getDate()+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][t.getMonth()]+', ')+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');L.style.display='block';}
 async function liveStock(){if(stBusy||document.visibilityState=='hidden')return;stBusy=true;try{
-  const j=await fetchStock();if(!j||j.t<=lastStock){if(lastStock)ageBar(lastStock);return}   // живые старше сборки — не трогаем свежие числа (П-181)
+  const j=await fetchStock();if(j)liveT=j.t;if(!j||j.t<=lastStock){if(lastStock)ageBar(lastStock);return}   // живые старше сборки — не трогаем свежие числа (П-181)
   lastStock=j.t;
   const ch=[];ALL.forEach(p=>{const v=j.s[p.id],n=v==null?0:v;if(n!==p.stock){p.stock=n;ch.push(p.id)}});
   if(ch.length){P.length=0;ALL.forEach(p=>{if(p.stock>0)P.push(p)})}   // закончилось — убираем, вернулось на склад — показываем снова
