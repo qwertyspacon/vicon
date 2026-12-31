@@ -68,6 +68,7 @@ a{color:inherit}
 .trust{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-6px}
 .trust div{background:#fff;border-radius:18px;padding:14px;box-shadow:var(--sh);display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.35;color:var(--mut)}
 .trust div b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.trust div b.od,body.oldst .trust div b.lv{display:none}body.oldst .trust div b.od{display:block}
 .trust .ti{flex:none;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;background:color-mix(in srgb,var(--m) 14%,#fff)}
 /* заголовки разделов */
 .sh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:40px 2px 16px}
@@ -339,7 +340,7 @@ function home(){
   <div class="wrap">${histHtml()}
   <div class="sh" id="cats" style="margin-top:26px"><div><span class="k">Каталог</span><h2>Разделы</h2><p>${C.length} разделов · нажмите, чтобы открыть</p></div></div>
   <div class="qc">${catBtns()}</div>
-  <div class="trust rv"><div><span class="ti">🔄</span><span><b>Остатки каждые 3 минуты</b>Сверяются со складом</span></div><div><span class="ti">✈️</span><span><b>Заявка в 1 касание</b>Список уходит в Telegram</span></div><div><span class="ti">📦</span><span><b>Оптом от коробки</b>Кнопка «+ коробка» у товара</span></div><div><span class="ti">🔍</span><span><b>Крупные фото</b>Нажмите и приблизьте</span></div></div>
+  <div class="trust rv"><div><span class="ti">🔄</span><span><b class="lv">Остатки каждые 3 минуты</b><b class="od">Остатки со склада</b>Сверяются со складом</span></div><div><span class="ti">✈️</span><span><b>Заявка в 1 касание</b>Список уходит в Telegram</span></div><div><span class="ti">📦</span><span><b>Оптом от коробки</b>Кнопка «+ коробка» у товара</span></div><div><span class="ti">🔍</span><span><b>Крупные фото</b>Нажмите и приблизьте</span></div></div>
   ${F.length?`<div class="sh rv"><div><span class="k">Витрина</span><h2>${esc(S.ft)}</h2><p>${esc(S.fs)}</p></div></div>
   <div class="rail">${F.map((p,n)=>`<div class="sc" onclick="list=[];cardTap(event,${p.id})"><span class="n">${String(n+1).padStart(2,'0')}</span><div class="im"><img loading="lazy" src="${IMG}th/${p.id}.jpg" alt="${esc(p.name)}"></div><div class="bd">${p.kind?`<div class="kind">${esc(p.kind)}</div>`:''}<div class="nm">${esc(p.name)}</div><div class="meta">${railMeta(p)}</div><div class="price">${fmt(p.price)} <small>сум ${p.per}</small></div><div data-q="${p.id}">${qtyHtml(p.id)}</div></div></div>`).join('')}</div>`:''}
   <section class="how rv" id="how"><h2>Как заказать</h2><div class="steps"><div><b>1</b><span>Нажмите «+ В заявку» у нужных товаров. Можно сразу коробкой.</span></div><div><b>2</b><span>Внизу появится «Моя заявка» — проверьте список и укажите магазин и телефон.</span></div><div><b>3</b><span>Нажмите «Отправить в Telegram» — заявка придёт агенту одним сообщением.</span></div></div>
@@ -501,7 +502,8 @@ async function fetchStock(){   // оба адреса сразу, берём п�
     .then(r=>r.ok?r.json():Promise.reject()).then(j=>{clearTimeout(tm);(j&&j.s&&j.t&&Object.keys(j.s).length>=300)?ok(j):no()}).catch(e=>{clearTimeout(tm);no(e)})});
   return new Promise(res=>{let left=U.length;U.forEach(u=>one(u).then(j=>{DG.st=DG.st||performance.now();res(j)},()=>{if(--left==0)res(null)}))})}
 function ageBar(ts){
-  $('#stale').style.display=(Date.now()/1000-ts<3*3600)?'none':'block';
+  const old=Date.now()/1000-ts>=3*3600;$('#stale').style.display=old?'block':'none';
+  document.body.classList.toggle('oldst',old);   // Linko молчит — не обещаем «каждые 3 минуты» (П-181)
   const t=new Date(ts*1000),L=$('#live');L.textContent='Остатки обновлены '+(t.toDateString()==new Date().toDateString()?'':t.getDate()+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][t.getMonth()]+', ')+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');L.style.display='block';}
 async function liveStock(){if(stBusy||document.visibilityState=='hidden')return;stBusy=true;try{
   const j=await fetchStock();if(!j||j.t<=lastStock){if(lastStock)ageBar(lastStock);return}   // живые старше сборки — не трогаем свежие числа (П-181)

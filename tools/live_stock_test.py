@@ -32,6 +32,10 @@ async def run(b, uz):
     ok(f"{tag}: старые остатки не перекрывают свежую сборку", await pg.evaluate("Object.fromEntries(ALL.map(p=>[p.id,p.stock]))") == good)
     S["s"] = good; S["t"] = int(time.time()); await pg.evaluate("liveStock()"); await pg.wait_for_timeout(500)
     for i in range(300): S["s"].setdefault(f"x{i}", 1)
+    # обещание «каждые 3 минуты» видно только при свежих остатках (П-181)
+    vis = """()=>[...document.querySelectorAll('.trust b')].filter(e=>e.offsetParent).map(e=>e.innerText).join('|')"""
+    fr = await pg.evaluate(vis); await pg.evaluate("ageBar(Date.now()/1000-2*86400)"); ol = await pg.evaluate(vis); await pg.evaluate("ageBar(Date.now()/1000)")
+    ok(f"{tag}: «каждые 3 минуты» — при свежих есть, при старых нет", bool(re.search(r"3 (мин|daq)", fr)) and bool(ol) and not re.search(r"3 (мин|daq)", ol), ol.split("|")[0])
     cid = await pg.evaluate("C.map(c=>[c.id,P.filter(p=>p.cat==c.id).length]).sort((a,b)=>b[1]-a[1])[0][0]")
     await pg.evaluate("id=>{location.hash='#/cat/'+id}", cid); await pg.wait_for_timeout(1500)
     if await pg.locator(".card").count() < 3: await pg.fill("#q", "10"); await pg.wait_for_timeout(1500)

@@ -15,7 +15,9 @@ once() {
 import json,os,time,urllib.request,sys
 tok=os.environ['LINKO_TOKEN'];url='https://vicontoshkent.linko.uz/ru/api/v1/stock/all_balances/?stock=1&page_size=200';res=[]
 while url:
-    d=json.load(urllib.request.urlopen(urllib.request.Request(url,headers={'Authorization':'Token '+tok}),timeout=60));res+=d['results'];url=d.get('next')
+    try: d=json.load(urllib.request.urlopen(urllib.request.Request(url,headers={'Authorization':'Token '+tok}),timeout=60))
+    except Exception as e: sys.exit(f'Linko не ответил: {e}')
+    res+=d['results'];url=d.get('next')
 if len(res)<300: sys.exit(f'мало остатков: {len(res)}')
 s={str(x['id']):max(0,int(float(x['available']))) for x in res}
 old={}
@@ -53,13 +55,16 @@ case "$1" in
   once) once; echo "exit $?";;
   loop)
     exec 9>$R.lock; flock -n 9 || { echo "уже работает"; exit 0; }
+    fails=0
     while true; do
       hm=$(TZ=Asia/Tashkent date +%H%M)
       if [ "$hm" -ge 0630 ] && [ "$hm" -le 2200 ]; then
-        echo "$(date '+%F %T') $( (timeout 120 nice -n 10 bash $0 once) 2>&1 | tr '\n' ' ')" >> $LOG
+        out=$( (timeout 120 nice -n 10 bash $0 once) 2>&1 | tr '\n' ' '); echo "$(date '+%F %T') $out" >> $LOG
+        [[ "$out" == *"exit 0"* ]] && fails=0 || fails=$((fails+1))
         tail -n 300 $LOG > $LOG.t && mv $LOG.t $LOG
       fi
-      sleep 180
+      # Linko молчит 5 раз подряд — стучимся раз в 30 мин, а не каждые 3 (П-181); ответил — снова каждые 3
+      if [ $fails -ge 5 ]; then sleep 1800; else sleep 180; fi
     done;;
   *) echo "stock_live.sh once|loop";;
 esac
