@@ -7,20 +7,21 @@ HERE=os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 PY=sys.executable; OUT=os.path.join(HERE,'_site')
 tok=os.environ['LINKO_TOKEN']; B='https://vicontoshkent.linko.uz/ru/api/v1/'
 def step(m): print(time.strftime('%H:%M:%S'),m,flush=True)
+TRIES=5
 def get_all(p):
     out=[];url=B+p+'&page_size=200'
     while url:
-        for a in range(3):   # Linko не пускает GitHub — долго не ждём, есть данные с нашего сервера
+        for a in range(TRIES):   # Linko бывает недоступен по несколько минут (П-181): паузы 30, 60, 120, 240 с
             try:
                 r=urllib.request.Request(url,headers={'Authorization':'Token '+tok})
                 d=json.load(urllib.request.urlopen(r,timeout=60)); break
             except urllib.error.HTTPError as e:
                 if e.code in (401,403): sys.exit(f'Linko не пустил (код {e.code}): токен устарел, нужен новый вход')
-                if a==2: raise
+                if a==TRIES-1: raise
             except Exception as e:
-                step(f'Linko не ответил ({type(e).__name__}), попытка {a+1}/3')
-                if a==2: raise
-            time.sleep(30*(a+1))
+                step(f'Linko не ответил ({type(e).__name__}), попытка {a+1}/{TRIES}')
+                if a==TRIES-1: raise
+            time.sleep(30*2**a)
         out+=d['results']; url=d.get('next')
     return out
 def run(*args):
